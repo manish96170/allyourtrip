@@ -100,28 +100,27 @@ textarea {
   color: var(--text);
 }
 
-.brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary), #0284c7);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 1rem;
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #ffffff;
+  flex-shrink: 0;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 18px;
+  flex-wrap: wrap;
 }
 
 .nav-links a {
-  font-size: 0.95rem;
+  font-size: 0.93rem;
   font-weight: 500;
   color: var(--text-muted);
+  white-space: nowrap;
   transition: color 0.15s ease;
 }
 
@@ -360,7 +359,7 @@ textarea {
 /* Package Grid & Cards */
 .package-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 22px;
 }
 
@@ -803,8 +802,44 @@ dialog.enquiry-dialog::backdrop {
   gap: 10px;
 }
 
-/* Responsive */
-@media (max-width: 960px) {
+/* Responsive: Tablet & Mobile */
+@media (max-width: 1024px) {
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    padding: 16px 20px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-links a {
+    padding: 10px 8px;
+    border-radius: var(--radius-sm);
+  }
+
+  .nav-links a:hover {
+    background: var(--surface-alt);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
   .hero-search {
     grid-template-columns: 1fr 1fr;
   }
@@ -812,6 +847,10 @@ dialog.enquiry-dialog::backdrop {
   .listing-layout,
   .detail-layout {
     grid-template-columns: 1fr;
+  }
+
+  .sticky-booking-card {
+    position: static;
   }
 
   .filter-panel {
@@ -833,25 +872,12 @@ dialog.enquiry-dialog::backdrop {
 }
 
 @media (max-width: 680px) {
-  .nav-links {
-    display: none;
-    position: absolute;
-    top: 68px;
-    left: 0;
-    right: 0;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 16px 20px;
-    flex-direction: column;
-    align-items: flex-start;
+  .hero {
+    padding: 48px 0 44px;
   }
 
-  .nav-links.open {
-    display: flex;
-  }
-
-  .menu-toggle {
-    display: inline-flex;
+  .section {
+    padding: 40px 0;
   }
 
   .hero-search,
@@ -859,5 +885,32 @@ dialog.enquiry-dialog::backdrop {
   .two-col-list,
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand span {
+    font-size: 1.08rem;
+  }
+
+  .package-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-actions {
+    width: 100%;
+  }
+
+  .card-actions .btn {
+    flex: 1;
   }
 }
