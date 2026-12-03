@@ -504,8 +504,165 @@
     });
   }
 
+  function initHeroSlider() {
+    const track = document.querySelector("[data-hero-slider]");
+    if (!track) return;
+
+    const slides = Array.from(track.querySelectorAll(".hero-slide"));
+    const dotsWrap = document.querySelector("[data-slider-dots]");
+    const prevBtn = document.querySelector("[data-slider-prev]");
+    const nextBtn = document.querySelector("[data-slider-next]");
+    if (slides.length <= 1) return;
+
+    let current = 0;
+    let timerId = null;
+
+    if (dotsWrap) {
+      dotsWrap.innerHTML = slides
+        .map(
+          (_, idx) =>
+            `<button type="button" class="slider-dot${idx === 0 ? " is-active" : ""}" data-slide-to="${idx}" aria-label="Go to slide ${idx + 1}"></button>`
+        )
+        .join("");
+    }
+
+    const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll(".slider-dot")) : [];
+
+    function goTo(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle("is-active", i === current));
+      dots.forEach((dot, i) => dot.classList.toggle("is-active", i === current));
+    }
+
+    function startAutoPlay() {
+      stopAutoPlay();
+      timerId = window.setInterval(() => goTo(current + 1), 5500);
+    }
+
+    function stopAutoPlay() {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        goTo(current - 1);
+        startAutoPlay();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        goTo(current + 1);
+        startAutoPlay();
+      });
+    }
+
+    if (dotsWrap) {
+      dotsWrap.addEventListener("click", (event) => {
+        const dot = event.target.closest("[data-slide-to]");
+        if (!dot) return;
+        goTo(Number(dot.getAttribute("data-slide-to")));
+        startAutoPlay();
+      });
+    }
+
+    const section = track.closest(".hero-slider-section");
+    if (section) {
+      section.addEventListener("mouseenter", stopAutoPlay);
+      section.addEventListener("mouseleave", startAutoPlay);
+      section.addEventListener("focusin", stopAutoPlay);
+      section.addEventListener("focusout", startAutoPlay);
+    }
+
+    startAutoPlay();
+  }
+
+  function formatVisaLeadSummary(form, serviceName) {
+    const lines = [`Service: ${serviceName}`];
+    const fields = form.querySelectorAll("input, select, textarea");
+    fields.forEach((field) => {
+      const value = field.value.trim();
+      if (!value) return;
+      const labelEl = field.id ? form.querySelector(`label[for="${field.id}"]`) : null;
+      const label = labelEl ? labelEl.textContent.trim() : field.name;
+      lines.push(`${label}: ${value}`);
+    });
+    return lines.join("\n");
+  }
+
+  function initVisaLeadForms() {
+    const forms = document.querySelectorAll("[data-visa-lead-form]");
+    if (!forms.length) return;
+
+    forms.forEach((form) => {
+      const serviceName = form.getAttribute("data-service-name") || "Visa Service";
+      const statusBox = form.querySelector("[data-form-status]");
+      const whatsappBtn = form.querySelector("[data-visa-whatsapp]");
+
+      if (whatsappBtn) {
+        whatsappBtn.addEventListener("click", () => {
+          if (!form.reportValidity()) return;
+          const summary = formatVisaLeadSummary(form, serviceName);
+          const text = encodeURIComponent(`Hi AllYourTrip! Please process my request:\n\n${summary}`);
+          window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener,noreferrer");
+        });
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const summary = formatVisaLeadSummary(form, serviceName);
+
+          if (FORMSPREE_ENDPOINT) {
+            const formData = new FormData(form);
+            formData.append("service", serviceName);
+            const res = await fetch(FORMSPREE_ENDPOINT, {
+              method: "POST",
+              body: formData,
+              headers: { Accept: "application/json" }
+            });
+            if (!res.ok) throw new Error("Submission failed");
+
+            if (statusBox) {
+              statusBox.className = "form-status show success";
+              statusBox.textContent = "Thank you! Your request has been emailed to our visa desk. We will respond shortly.";
+            }
+            form.reset();
+          } else {
+            const subject = encodeURIComponent(`[AllYourTrip Lead] ${serviceName}`);
+            const body = encodeURIComponent(summary);
+            const mailtoUrl = `mailto:support@allyourtrip.com?subject=${subject}&body=${body}`;
+            window.location.href = mailtoUrl;
+
+            if (statusBox) {
+              statusBox.className = "form-status show success";
+              statusBox.innerHTML = `Your email client has been opened with your details for <strong>support@allyourtrip.com</strong>. You can also send directly on WhatsApp below.`;
+            }
+          }
+        } catch (err) {
+          if (statusBox) {
+            statusBox.className = "form-status show error";
+            statusBox.textContent = "Could not send right now. Please use the WhatsApp button or email support@allyourtrip.com.";
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initMobileNav();
+    initHeroSlider();
+    initVisaLeadForms();
     initEnquiryDialog();
     initHomePage();
     initPackagesPage();
