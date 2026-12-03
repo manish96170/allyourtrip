@@ -30,12 +30,48 @@
   function initMobileNav() {
     const toggle = document.querySelector("[data-menu-toggle]");
     const nav = document.querySelector("[data-nav-links]");
-    if (!toggle || !nav) return;
+    if (toggle && nav) {
+      toggle.addEventListener("click", () => {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("open", !expanded);
+      });
+    }
 
-    toggle.addEventListener("click", () => {
-      const expanded = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!expanded));
-      nav.classList.toggle("open", !expanded);
+    const dropdowns = Array.from(document.querySelectorAll("[data-nav-dropdown]"));
+    if (!dropdowns.length) return;
+
+    function closeAllDropdowns(except) {
+      dropdowns.forEach((dd) => {
+        if (dd === except) return;
+        dd.classList.remove("is-open");
+        const trigger = dd.querySelector("[data-dropdown-trigger]");
+        if (trigger) trigger.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    dropdowns.forEach((dd) => {
+      const trigger = dd.querySelector("[data-dropdown-trigger]");
+      if (!trigger) return;
+      trigger.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const willOpen = !dd.classList.contains("is-open");
+        closeAllDropdowns(dd);
+        dd.classList.toggle("is-open", willOpen);
+        trigger.setAttribute("aria-expanded", String(willOpen));
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-nav-dropdown]")) {
+        closeAllDropdowns();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeAllDropdowns();
+      }
     });
   }
 

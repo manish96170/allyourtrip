@@ -29,10 +29,24 @@
         <a href="dummy-flight-booking.html">Dummy Flight</a>
         <a href="visa-insurance.html">Visa Insurance</a>
         <a href="packages.html" aria-current="page">Packages</a>
-        <a href="packages.html?ThemeName=Hill-Station-Holiday">Hill Stations</a>
-        <a href="packages.html?ThemeName=Beach-Holiday">Beaches</a>
-        <a href="about.html">About</a>
-        <a href="contact.html">Contact</a>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button type="button" class="nav-dropdown-trigger" data-dropdown-trigger aria-expanded="false">
+            Destination <span class="nav-caret" aria-hidden="true">&#9662;</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a href="packages.html?ThemeName=Hill-Station-Holiday">Hill Stations</a>
+            <a href="packages.html?ThemeName=Beach-Holiday">Beaches</a>
+          </div>
+        </div>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button type="button" class="nav-dropdown-trigger" data-dropdown-trigger aria-expanded="false">
+            Contact Us <span class="nav-caret" aria-hidden="true">&#9662;</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+          </div>
+        </div>
       </nav>
 
       <div class="nav-actions">
